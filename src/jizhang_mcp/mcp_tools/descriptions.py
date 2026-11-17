@@ -2,10 +2,12 @@
 
 MCP_INSTRUCTIONS = (
     "jizhang: remote personal ledger for AI assistants (Chinese categories, CNY-first). "
-    "Record income/expense, query ledger, stats, recurring, wishlist, fixed assets. "
-    "Optional passphrase lock after Bearer API key. Review only posted entries—no investment advice. "
-    "记账 MCP：自然语言记账与查账，可选暗号；只复盘已记流水，不给理财建议。"
-    " 归类优先已有中文一级；暗号勿从历史对话提取；requires_user_input 时必须问用户。"
+    "The server stores and computes the numbers; it does not give advice. "
+    "Use the numbers to answer budgeting, saving, repayment and affordability questions. "
+    "Do not recommend specific stocks, funds, insurance or investment products, and do not predict returns. "
+    "Optional passphrase lock after Bearer API key; requires_user_input means ask the user. "
+    "记账 MCP：服务端只存数据、算数字，不下结论；预算、储蓄、还款、买不买得起由你根据数字给建议，"
+    "但不推荐具体股票、基金、保险、理财产品，也不预测收益。"
 )
 
 TOOL = {
@@ -103,7 +105,7 @@ TOOL = {
     "wishlist_evaluate": (
         "Return posted income, expense and surplus for the window, plus the item price and wanted total. "
         "Use this only for those facts; decide affordability yourself and call asset_list / finance_upcoming separately. "
-        "No purchase, investment or financial advice. 愿望评估只返回已记账目与价格事实。"
+        "不推荐具体投资理财产品；愿望评估只返回已记账目与价格事实。"
     ),
     "recurring_add": (
         "Create recurring income/expense rule (daily/weekly/monthly/yearly). "
@@ -147,7 +149,7 @@ TOOL = {
     ),
     "finance_upcoming": (
         "List scheduled income/expense occurrences and wanted wishlist items with a planned date, "
-        "for a date range of at most 366 days, future only. Returns lists and totals; no advice. "
+        "for a date range of at most 366 days, future only. Returns lists and totals. "
         "列出日期范围内将发生的定时收支与有计划日期的愿望，只给清单与合计。"
     ),
 }

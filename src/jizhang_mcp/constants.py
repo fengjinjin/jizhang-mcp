@@ -76,14 +76,11 @@ INCOME_ALIASES: dict[str, tuple[str, str | None]] = {
     "退货": ("退款", None),
 }
 
-STATS_DISCLAIMER = "以上数字只汇总已经记入账本的流水，不是投资或理财建议。"
-COMPARE_DISCLAIMER = "环比只比较两段已记账目，缺记会让对比失真。不构成理财建议。"
+STATS_DISCLAIMER = "只统计已经记入账本的流水，未记录的收支不在其中。"
+COMPARE_DISCLAIMER = "只比较两段已记账目，缺记会让对比失真。"
 CATEGORY_SHARE_DISCLAIMER = "占比只反映已记账目，未入账的消费不会出现。"
 TOP_EXPENSES_DISCLAIMER = "排行仅包含已经记下的支出。"
-WISHLIST_DISCLAIMER = (
-    "评估只使用已经记入账本的收支结余，不预测未来收入，不构成购买建议、投资建议或理财建议。"
-)
-ASSET_DISCLAIMER = "资产价值由用户自行填写，不是市场报价或评估结果，不构成投资或理财建议。"
+WISHLIST_DISCLAIMER = "只使用统计窗口内已经记入账本的流水，未记录的收支不在其中。"
 UPCOMING_DISCLAIMER = "只列出已登记的定时规则与愿望清单，未登记的收支不在其中。"
 
 PROTECTED_TOOL_NAMES = frozenset(
