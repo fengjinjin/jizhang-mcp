@@ -5,7 +5,6 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from jizhang_mcp.constants import ASSET_KINDS
 from jizhang_mcp.db.models.asset import Asset
 from jizhang_mcp.db.models.category import Category
 from jizhang_mcp.db.models.ledger import LedgerEntry
@@ -106,30 +105,52 @@ class AssetOut(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str
-    kind: str
-    kind_label: str
+    side: str
+    category_id: str
+    category_path: str
+    category_primary: str
+    category_resolution: str | None = None
+    nature: str | None
+    counted: bool | None
     name: str
     currency: str
     value: str
     valued_at: str
+    days_since_valued: int | None = None
+    ledger_net_since_valued_at: str | None = None
     purchase_price: str | None
     purchased_at: str | None
+    attrs: dict
     note: str | None
     created_at: str
     deleted: bool | None = None
 
 
-def asset_to_out(asset: Asset, deleted: bool = False) -> AssetOut:
+def asset_to_out(
+    asset: Asset,
+    deleted: bool = False,
+    today: date | None = None,
+    net_flow: Decimal | None = None,
+    resolution: str | None = None,
+) -> AssetOut:
     return AssetOut(
         id=id_str(asset.id),
-        kind=asset.kind,
-        kind_label=ASSET_KINDS.get(asset.kind, asset.kind),
+        side=asset.side,
+        category_id=id_str(asset.category_id),
+        category_path=asset.category_path,
+        category_primary=asset.category_path.split("-")[0],
+        category_resolution=resolution,
+        nature=asset.nature,
+        counted=asset.counted,
         name=asset.name,
         currency=asset.currency,
         value=money_str(asset.value),
         valued_at=asset.valued_at.isoformat(),
+        days_since_valued=(today - asset.valued_at).days if today else None,
+        ledger_net_since_valued_at=money_str(net_flow) if net_flow is not None else None,
         purchase_price=money_str(asset.purchase_price) if asset.purchase_price is not None else None,
         purchased_at=asset.purchased_at.isoformat() if asset.purchased_at else None,
+        attrs=asset.attrs or {},
         note=asset.note,
         created_at=iso_local(asset.created_at),
         deleted=True if deleted else None,

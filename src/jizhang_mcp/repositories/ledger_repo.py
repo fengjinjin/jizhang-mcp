@@ -1,12 +1,13 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from jizhang_mcp.db.models.ledger import LedgerEntry
 from jizhang_mcp.exceptions import LedgerEntryNotFoundError
+from jizhang_mcp.util.money import quantize_money
 
 
 def _active(user_id: int):
@@ -44,6 +45,19 @@ async def insert_recurring_entry_on_conflict_nothing(session: AsyncSession, valu
     )
     result = await session.execute(stmt)
     return result.rowcount
+
+
+async def net_flow_since(session: AsyncSession, user_id: int, currency: str, since: datetime) -> Decimal:
+    signed = case((LedgerEntry.direction == "income", LedgerEntry.amount), else_=-LedgerEntry.amount)
+    total = await session.scalar(
+        select(func.coalesce(func.sum(signed), 0)).where(
+            LedgerEntry.user_id == user_id,
+            LedgerEntry.deleted_at.is_(None),
+            LedgerEntry.currency == currency,
+            LedgerEntry.occurred_at >= since,
+        )
+    )
+    return quantize_money(total or 0)
 
 
 async def count_any_entries(session: AsyncSession, user_id: int) -> bool:

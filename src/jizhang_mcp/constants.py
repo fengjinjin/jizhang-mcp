@@ -88,13 +88,6 @@ OVERVIEW_DISCLAIMER = (
     "概况只汇总已记账目和用户自填的资产估值，建议只针对记账与消费习惯，不构成投资或理财建议。"
 )
 
-# 固定资产类型。新增类型只需在这里加一行，不用改表结构。
-ASSET_KINDS: dict[str, str] = {
-    "vehicle": "车辆",
-    "property": "房产",
-    "other": "其他固定资产",
-}
-
 PROTECTED_TOOL_NAMES = frozenset(
     {
         "ledger_add",

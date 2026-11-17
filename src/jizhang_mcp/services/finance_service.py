@@ -1,23 +1,19 @@
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import case, func, select
 
-from jizhang_mcp.constants import ASSET_KINDS, OVERVIEW_DISCLAIMER
+from jizhang_mcp.constants import OVERVIEW_DISCLAIMER
 from jizhang_mcp.db.models.ledger import LedgerEntry
-from jizhang_mcp.repositories import asset_repo
-from jizhang_mcp.services import stats_service
-from jizhang_mcp.services.serializers import asset_to_out
+from jizhang_mcp.services import asset_service, stats_service
 from jizhang_mcp.util.money import money_str, quantize_money
 from jizhang_mcp.util.time_util import iso_local, now_local
 
 THIN_DATA_COUNT = 5
 EXPENSE_RISE_RATIO = 0.2
 CATEGORY_CONCENTRATION = 0.5
-STALE_VALUATION_DAYS = 365
-ZERO = Decimal("0.00")
 
 
 async def _window_sums(session, user_id: int, currency: str, df: datetime, dt: datetime):
@@ -39,50 +35,6 @@ async def _window_sums(session, user_id: int, currency: str, df: datetime, dt: d
     return quantize_money(ti or 0), quantize_money(te or 0), int(inc_c), int(ec)
 
 
-def _assets_block(assets, currency: str, today: date) -> dict:
-    same = [a for a in assets if a.currency == currency]
-    total = sum((quantize_money(a.value) for a in same), ZERO)
-
-    by_kind: dict[str, dict] = {}
-    for a in same:
-        slot = by_kind.setdefault(
-            a.kind,
-            {"kind": a.kind, "kind_label": ASSET_KINDS.get(a.kind, a.kind), "count": 0, "total": ZERO},
-        )
-        slot["count"] += 1
-        slot["total"] += quantize_money(a.value)
-
-    stale = []
-    depreciation = []
-    for a in same:
-        age = (today - a.valued_at).days
-        if age > STALE_VALUATION_DAYS:
-            stale.append({"id": str(a.id), "name": a.name, "valued_at": a.valued_at.isoformat(), "days_ago": age})
-        if a.purchase_price and a.purchase_price > 0 and a.value < a.purchase_price:
-            drop = float((a.purchase_price - a.value) / a.purchase_price)
-            depreciation.append(
-                {
-                    "id": str(a.id),
-                    "name": a.name,
-                    "purchase_price": money_str(a.purchase_price),
-                    "value": money_str(a.value),
-                    "drop_ratio": round(drop, 4),
-                }
-            )
-
-    return {
-        "count": len(same),
-        "total_value": money_str(total),
-        "by_kind": [
-            {"kind": s["kind"], "kind_label": s["kind_label"], "count": s["count"], "total_value": money_str(s["total"])}
-            for s in by_kind.values()
-        ],
-        "items": [asset_to_out(a).model_dump() for a in assets],
-        "stale": stale,
-        "depreciation": depreciation,
-    }
-
-
 def _suggest(
     *,
     surplus: Decimal,
@@ -91,7 +43,6 @@ def _suggest(
     prev_expense: Decimal,
     expense_ratio: float | None,
     top: dict | None,
-    assets: dict,
 ) -> list[str]:
     tips: list[str] = []
     if entry_count < THIN_DATA_COUNT:
@@ -104,18 +55,6 @@ def _suggest(
         tips.append(f"支出比上一同长度窗口增加了 {expense_ratio:.0%}，可以用 stats_category_share 看是哪一类涨的。")
     if top and top["ratio"] >= CATEGORY_CONCENTRATION:
         tips.append(f"「{top['category_path']}」占支出 {top['ratio']:.0%}，花费比较集中。")
-    if assets["count"] == 0:
-        tips.append("还没有记录固定资产（车、房等），记下来之后财务概况才完整。")
-    for s in assets["stale"]:
-        tips.append(
-            f"「{s['name']}」的估值是 {s['valued_at']} 填的，已超过一年，"
-            "价值变化大的话建议用 asset_update 更新。"
-        )
-    for d in assets["depreciation"]:
-        tips.append(
-            f"「{d['name']}」按购入价 {d['purchase_price']} 算，账面估值已下降 {d['drop_ratio']:.0%}，"
-            "这是按你填的数字算的，不代表实际变现价。"
-        )
     if not tips:
         tips.append("这段时间没有明显异常，继续保持记账即可。")
     return tips
@@ -145,7 +84,7 @@ async def overview(session, user_id: int, recent_days: int = 30, currency: str =
     )
     top = share["items"][0] if share["items"] else None
 
-    assets = _assets_block(await asset_repo.list_all_active(session, user_id), currency, dt.date())
+    assets = await asset_service.overview_block(session, user_id, currency)
     suggestions = _suggest(
         surplus=surplus,
         income_count=inc_c,
@@ -153,7 +92,6 @@ async def overview(session, user_id: int, recent_days: int = 30, currency: str =
         prev_expense=pte,
         expense_ratio=expense_ratio,
         top=top,
-        assets=assets,
     )
 
     return {

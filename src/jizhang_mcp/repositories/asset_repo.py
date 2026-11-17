@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,17 +20,27 @@ async def get_asset(session: AsyncSession, user_id: int, asset_id: int) -> Asset
 
 
 async def list_assets(
-    session: AsyncSession, user_id: int, kind: str | None, limit: int, offset: int
+    session: AsyncSession,
+    user_id: int,
+    side: str | None,
+    nature: str | None,
+    counted: bool | None,
+    limit: int,
+    offset: int,
 ) -> tuple[list[Asset], int]:
     cond = [_active(user_id)]
-    if kind:
-        cond.append(Asset.kind == kind)
+    if side:
+        cond.append(Asset.side == side)
+    if nature:
+        cond.append(Asset.nature == nature)
+    if counted is not None:
+        cond.append(Asset.counted.is_(counted))
     where = and_(*cond)
     total = int(await session.scalar(select(func.count()).select_from(Asset).where(where)) or 0)
     stmt = (
         select(Asset)
         .where(where)
-        .order_by(Asset.kind, Asset.valued_at.desc(), Asset.id.desc())
+        .order_by(Asset.side, Asset.category_path, Asset.id.desc())
         .limit(limit)
         .offset(offset)
     )
@@ -36,8 +48,20 @@ async def list_assets(
 
 
 async def list_all_active(session: AsyncSession, user_id: int) -> list[Asset]:
-    stmt = select(Asset).where(_active(user_id)).order_by(Asset.kind, Asset.id)
+    stmt = select(Asset).where(_active(user_id)).order_by(Asset.side, Asset.category_path, Asset.id)
     return list((await session.scalars(stmt)).all())
+
+
+async def counted_asset_total(session: AsyncSession, user_id: int, currency: str) -> Decimal:
+    total = await session.scalar(
+        select(func.coalesce(func.sum(Asset.value), 0)).where(
+            _active(user_id),
+            Asset.side == "asset",
+            Asset.counted.is_(True),
+            Asset.currency == currency,
+        )
+    )
+    return Decimal(total or 0).quantize(Decimal("0.01"))
 
 
 async def soft_delete(session: AsyncSession, user_id: int, asset_id: int) -> Asset:

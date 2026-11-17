@@ -128,21 +128,21 @@ TOOL = {
         "Soft-delete a recurring rule. 删除定时规则。"
     ),
     "asset_add": (
-        "Add fixed asset (kind: vehicle | property | other) with user-estimated value. "
-        "登记固定资产估值（车/房/其他）。"
+        "Record an asset (side=asset) or a debt (side=liability) with category, value and valuation date. "
+        "Check category_list(direction=asset|liability) first. Decide nature yourself (house, parking space, land = "
+        "immovable; everything else = movable); only for cars, fixed deposits or provident funds ask the user whether "
+        "it can be used to pay bills, then set counted. 登记资产或欠款；动产不动产自己判断，能不能拿来付款不明确时再问用户。"
     ),
     "asset_list": (
-        "List fixed assets, optional filter by kind. 固定资产列表。"
-    ),
-    "asset_get": (
-        "Get one asset by id. 资产详情。"
+        "List assets or debts, filter by side, nature or counted. Each asset carries valuation date and whole-ledger "
+        "net flow since then. 列出资产或欠款。"
     ),
     "asset_update": (
-        "Update asset; changing value alone sets valued_at to today. "
-        "更新资产；只改估值则估值日记为今天。"
+        "Update an asset or debt. Changing value alone sets valued_at to today. "
+        "Changing side is not allowed. 更新资产或欠款，只改估值则估值日记为今天。"
     ),
     "asset_delete": (
-        "Soft-delete an asset. 删除资产记录。"
+        "Soft-delete an asset or debt. 删除资产或欠款记录。"
     ),
     "finance_overview": (
         "Cashflow + prior-window expense change + category concentration + assets; "
