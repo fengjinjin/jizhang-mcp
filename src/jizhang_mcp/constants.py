@@ -18,6 +18,12 @@ DEFAULT_EXPENSE_PRIMARIES = [
 
 DEFAULT_INCOME_PRIMARIES = ["工资", "奖金", "兼职", "红包", "退款", "其他"]
 
+DEFAULT_ASSET_PRIMARIES = ["存款", "公积金", "车辆", "房产", "借出", "押金", "其他"]
+DEFAULT_LIABILITY_PRIMARIES = ["借款", "信用卡", "其他"]
+
+ASSET_SIDES = ("asset", "liability")
+ASSET_NATURES = ("movable", "immovable")
+
 EXPENSE_ALIASES: dict[str, tuple[str, str | None]] = {
     "吃饭": ("餐饮", "午餐"),
     "午饭": ("餐饮", "午餐"),

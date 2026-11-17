@@ -6,8 +6,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from jizhang_mcp.constants import (
+    DEFAULT_ASSET_PRIMARIES,
     DEFAULT_EXPENSE_PRIMARIES,
     DEFAULT_INCOME_PRIMARIES,
+    DEFAULT_LIABILITY_PRIMARIES,
     EXPENSE_ALIASES,
     INCOME_ALIASES,
 )
@@ -48,17 +50,26 @@ async def root_of(session: AsyncSession, node: Category) -> Category:
     return cur
 
 
+DEFAULT_SEEDS = (
+    ("expense", DEFAULT_EXPENSE_PRIMARIES),
+    ("income", DEFAULT_INCOME_PRIMARIES),
+    ("asset", DEFAULT_ASSET_PRIMARIES),
+    ("liability", DEFAULT_LIABILITY_PRIMARIES),
+)
+
+ALIASES_BY_DIRECTION: dict[str, dict[str, tuple[str, str | None]]] = {
+    "expense": EXPENSE_ALIASES,
+    "income": INCOME_ALIASES,
+}
+
+
 async def seed_default_categories(session: AsyncSession, user_id: int) -> None:
-    for i, name in enumerate(DEFAULT_EXPENSE_PRIMARIES):
-        if await category_repo.find_root_by_name(session, user_id, "expense", name) is None:
-            await category_repo.insert_category(
-                session, user_id, "expense", name, 1, None, True, i
-            )
-    for i, name in enumerate(DEFAULT_INCOME_PRIMARIES):
-        if await category_repo.find_root_by_name(session, user_id, "income", name) is None:
-            await category_repo.insert_category(
-                session, user_id, "income", name, 1, None, True, i
-            )
+    for direction, names in DEFAULT_SEEDS:
+        for i, name in enumerate(names):
+            if await category_repo.find_root_by_name(session, user_id, direction, name) is None:
+                await category_repo.insert_category(
+                    session, user_id, direction, name, 1, None, True, i
+                )
 
 
 @dataclass
@@ -120,7 +131,7 @@ async def resolve_or_create(session: AsyncSession, user_id: int, direction: str,
     if len(paths) == 1:
         return await resolve_or_create(session, user_id, direction, paths[0])
 
-    aliases = EXPENSE_ALIASES if direction == "expense" else INCOME_ALIASES
+    aliases = ALIASES_BY_DIRECTION.get(direction, {})
     if raw in aliases:
         p_name, c_name = aliases[raw]
         root = await category_repo.find_root_by_name(session, user_id, direction, p_name)

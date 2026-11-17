@@ -30,12 +30,13 @@ TOOL = {
         "设置/修改/关闭暗号。"
     ),
     "category_list": (
-        "List user expense/income categories (Chinese paths up to 3 levels). "
-        "列出收支类目树。"
+        "List categories for one direction: expense, income, asset, or liability. "
+        "Without direction only expense and income are returned; pass asset or liability explicitly. "
+        "列出类目。资产与欠款类目需显式传 direction。"
     ),
     "category_add": (
-        "Add a category under an existing parent or new level-1 name. "
-        "新增类目。"
+        "Add a category under an existing parent or as a new level-1 name in the given direction. "
+        "Reuse existing names first. 新增类目，先复用已有名字。"
     ),
     "category_delete": (
         "Soft-delete a user category; system roots cannot be deleted. "

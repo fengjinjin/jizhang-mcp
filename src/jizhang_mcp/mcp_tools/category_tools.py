@@ -9,11 +9,13 @@ from jizhang_mcp.security.principal import get_principal
 from jizhang_mcp.services import category_service
 from jizhang_mcp.util.ids import IdInt, id_str
 
+CategoryDirection = Literal["expense", "income", "asset", "liability"]
+
 
 def register(mcp: FastMCP) -> None:
     @mcp.tool(name="category_list", description=TOOL["category_list"], annotations={"readOnlyHint": True})
     @mcp_boundary
-    async def category_list(direction: Literal["expense", "income"] | None = None):
+    async def category_list(direction: CategoryDirection | None = None):
         factory = get_session_factory()
         async with factory() as session:
             tree = await category_service.list_category_tree(session, get_principal().user_id, direction)
@@ -22,7 +24,7 @@ def register(mcp: FastMCP) -> None:
     @mcp.tool(name="category_add", description=TOOL["category_add"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def category_add(
-        direction: Literal["expense", "income"],
+        direction: CategoryDirection,
         name: str,
         parent_id: IdInt | None = None,
         parent_path: str | None = None,

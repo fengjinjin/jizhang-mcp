@@ -13,7 +13,7 @@ router = APIRouter(prefix="/categories", tags=["categories"])
 
 @router.get("")
 async def list_categories(
-    direction: Literal["expense", "income"] | None = Query(default=None),
+    direction: Literal["expense", "income", "asset", "liability"] | None = Query(default=None),
     user_id: int = Depends(current_user_id),
     session: AsyncSession = Depends(get_db),
 ):
@@ -21,7 +21,7 @@ async def list_categories(
 
 
 class CategoryAddBody(BaseModel):
-    direction: Literal["expense", "income"]
+    direction: Literal["expense", "income", "asset", "liability"]
     name: str
     parent_id: IdInt | None = None
     parent_path: str | None = None
