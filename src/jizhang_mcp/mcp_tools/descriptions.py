@@ -55,6 +55,7 @@ TOOL = {
     ),
     "ledger_list": (
         "List ledger entries with filters (date, direction, category, pagination). "
+        "Set from_recurring=true for scheduled entries only, false for hand-entered entries only. "
         "查询流水列表。"
     ),
     "ledger_get": (
@@ -69,6 +70,7 @@ TOOL = {
     ),
     "stats_summary": (
         "Income/expense/surplus totals and daily/monthly series for a date range. "
+        "Set from_recurring=true for scheduled entries only, false for hand-entered entries only. "
         "时段收支汇总。"
     ),
     "stats_compare": (

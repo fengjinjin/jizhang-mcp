@@ -100,6 +100,7 @@ async def list_entries(
     min_amount: Decimal | None,
     max_amount: Decimal | None,
     recurring_rule_id: int | None,
+    from_recurring: bool | None,
     limit: int,
     offset: int,
 ) -> tuple[list[LedgerEntry], int]:
@@ -122,6 +123,10 @@ async def list_entries(
         cond.append(LedgerEntry.amount <= max_amount)
     if recurring_rule_id is not None:
         cond.append(LedgerEntry.recurring_rule_id == recurring_rule_id)
+    if from_recurring is True:
+        cond.append(LedgerEntry.recurring_rule_id.is_not(None))
+    elif from_recurring is False:
+        cond.append(LedgerEntry.recurring_rule_id.is_(None))
     if keyword:
         esc = keyword.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         pat = f"%{esc}%"

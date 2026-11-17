@@ -32,14 +32,30 @@ def _parse_range(date_from: str | None, date_to: str | None) -> tuple[datetime, 
     return df, dt
 
 
-async def _agg(session: AsyncSession, user_id: int, df: datetime, dt: datetime, currency: str):
-    cond = and_(
+def _stats_conds(user_id: int, df: datetime, dt: datetime, currency: str, from_recurring: bool | None):
+    cond = [
         LedgerEntry.user_id == user_id,
         LedgerEntry.deleted_at.is_(None),
         LedgerEntry.occurred_at >= df,
         LedgerEntry.occurred_at <= dt,
         LedgerEntry.currency == currency,
-    )
+    ]
+    if from_recurring is True:
+        cond.append(LedgerEntry.recurring_rule_id.is_not(None))
+    elif from_recurring is False:
+        cond.append(LedgerEntry.recurring_rule_id.is_(None))
+    return cond
+
+
+async def _agg(
+    session: AsyncSession,
+    user_id: int,
+    df: datetime,
+    dt: datetime,
+    currency: str,
+    from_recurring: bool | None,
+):
+    cond = and_(*_stats_conds(user_id, df, dt, currency, from_recurring))
     inc = func.coalesce(
         func.sum(case((LedgerEntry.direction == "income", LedgerEntry.amount), else_=0)), 0
     )
@@ -86,9 +102,10 @@ async def stats_summary(
     date_to: str | None = None,
     currency: str = "CNY",
     granularity: str = "auto",
+    from_recurring: bool | None = None,
 ) -> StatsSummaryOut:
     df, dt = _parse_range(date_from, date_to)
-    ti, te, ic, ec = await _agg(session, user_id, df, dt, currency)
+    ti, te, ic, ec = await _agg(session, user_id, df, dt, currency, from_recurring)
     span = (dt.date() - df.date()).days
     gran = granularity
     if gran == "auto":
@@ -104,13 +121,7 @@ async def stats_summary(
                 func.sum(case((LedgerEntry.direction == "income", LedgerEntry.amount), else_=0)),
                 func.sum(case((LedgerEntry.direction == "expense", LedgerEntry.amount), else_=0)),
             )
-            .where(
-                LedgerEntry.user_id == user_id,
-                LedgerEntry.deleted_at.is_(None),
-                LedgerEntry.currency == currency,
-                LedgerEntry.occurred_at >= df,
-                LedgerEntry.occurred_at <= dt,
-            )
+            .where(*_stats_conds(user_id, df, dt, currency, from_recurring))
             .group_by("d")
             .order_by("d")
         )
@@ -132,13 +143,7 @@ async def stats_summary(
                 func.sum(case((LedgerEntry.direction == "income", LedgerEntry.amount), else_=0)),
                 func.sum(case((LedgerEntry.direction == "expense", LedgerEntry.amount), else_=0)),
             )
-            .where(
-                LedgerEntry.user_id == user_id,
-                LedgerEntry.deleted_at.is_(None),
-                LedgerEntry.currency == currency,
-                LedgerEntry.occurred_at >= df,
-                LedgerEntry.occurred_at <= dt,
-            )
+            .where(*_stats_conds(user_id, df, dt, currency, from_recurring))
             .group_by("m")
             .order_by("m")
         )
@@ -262,8 +267,8 @@ async def stats_compare(
         mode = "prev_adjacent_period"
         pdf, pdt = _prev_adjacent(df, dt)
 
-    cti, cte, _, _ = await _agg(session, user_id, df, dt, currency)
-    pti, pte, _, _ = await _agg(session, user_id, pdf, pdt, currency)
+    cti, cte, _, _ = await _agg(session, user_id, df, dt, currency, None)
+    pti, pte, _, _ = await _agg(session, user_id, pdf, pdt, currency, None)
     expense_ratio = None
     if pte > 0:
         expense_ratio = float((cte - pte) / pte)

@@ -144,6 +144,39 @@ async def test_source_key_can_be_reused_after_soft_delete(user_with_key, app_db)
 
 
 @pytest.mark.asyncio
+async def test_ledger_list_filters_recurring_origin(user_with_key, app_db):
+    os.environ["JIZHANG_API_KEY"] = user_with_key["api_key"]
+    from jizhang_mcp.mcp_server import mcp
+
+    async with Client(mcp) as client:
+        await client.call_tool(
+            "ledger_add", {"direction": "expense", "amount": 12, "category": "餐饮"}
+        )
+        await client.call_tool(
+            "recurring_add",
+            {
+                "title": "房租",
+                "direction": "expense",
+                "amount": 100,
+                "category": "居住",
+                "frequency": "daily",
+                "catch_up_today": True,
+            },
+        )
+        all_out = await client.call_tool("ledger_list", {})
+        rec_out = await client.call_tool("ledger_list", {"from_recurring": True})
+        hand_out = await client.call_tool("ledger_list", {"from_recurring": False})
+    all_data = all_out.structured_content or json.loads(all_out.content[0].text)
+    rec_data = rec_out.structured_content or json.loads(rec_out.content[0].text)
+    hand_data = hand_out.structured_content or json.loads(hand_out.content[0].text)
+    assert all_data["total"] == 2
+    assert rec_data["total"] == 1
+    assert rec_data["items"][0]["recurring_rule_id"] is not None
+    assert hand_data["total"] == 1
+    assert hand_data["items"][0]["recurring_rule_id"] is None
+
+
+@pytest.mark.asyncio
 async def test_ledger_add_without_source_key_is_unchanged(user_with_key, app_db):
     os.environ["JIZHANG_API_KEY"] = user_with_key["api_key"]
     from jizhang_mcp.mcp_server import mcp

@@ -17,11 +17,12 @@ def register(mcp: FastMCP) -> None:
         date_to: str | None = None,
         currency: str = "CNY",
         granularity: Literal["auto", "day", "month"] = "auto",
+        from_recurring: bool | None = None,
     ):
         factory = get_session_factory()
         async with factory() as session:
             return await stats_service.stats_summary(
-                session, get_principal().user_id, date_from, date_to, currency, granularity
+                session, get_principal().user_id, date_from, date_to, currency, granularity, from_recurring
             )
 
     @mcp.tool(name="stats_compare", description=TOOL["stats_compare"], annotations={"readOnlyHint": True})

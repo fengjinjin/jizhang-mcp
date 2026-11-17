@@ -17,8 +17,11 @@ async def summary(
     date_to: str | None = None,
     currency: str = "CNY",
     granularity: Literal["auto", "day", "month"] = "auto",
+    from_recurring: bool | None = None,
 ):
-    return await stats_service.stats_summary(session, user_id, date_from, date_to, currency, granularity)
+    return await stats_service.stats_summary(
+        session, user_id, date_from, date_to, currency, granularity, from_recurring
+    )
 
 
 @router.get("/compare")

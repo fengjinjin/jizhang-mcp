@@ -75,6 +75,7 @@ def register(mcp: FastMCP) -> None:
         min_amount: float | None = None,
         max_amount: float | None = None,
         recurring_rule_id: IdInt | None = None,
+        from_recurring: bool | None = None,
         limit: int = 50,
         offset: int = 0,
     ):
@@ -95,6 +96,7 @@ def register(mcp: FastMCP) -> None:
                 min_amount=min_amount,
                 max_amount=max_amount,
                 recurring_rule_id=recurring_rule_id,
+                from_recurring=from_recurring,
                 limit=limit,
                 offset=offset,
             )

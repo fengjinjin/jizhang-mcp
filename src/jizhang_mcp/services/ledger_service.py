@@ -263,6 +263,7 @@ async def list_entries(session, user_id: int, **filters) -> ListResult:
         min_amount=filters.get("min_amount"),
         max_amount=filters.get("max_amount"),
         recurring_rule_id=filters.get("recurring_rule_id"),
+        from_recurring=filters.get("from_recurring"),
         limit=limit,
         offset=offset,
     )

@@ -48,6 +48,7 @@ async def list_entries(
     root_category_id: IdInt | None = None,
     currency: str | None = None,
     keyword: str | None = None,
+    from_recurring: bool | None = None,
     limit: int = 50,
     offset: int = 0,
 ):
@@ -61,6 +62,7 @@ async def list_entries(
         root_category_id=root_category_id,
         currency=currency,
         keyword=keyword,
+        from_recurring=from_recurring,
         limit=limit,
         offset=offset,
     )
