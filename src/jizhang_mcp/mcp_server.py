@@ -23,6 +23,7 @@ def _register_tools() -> None:
         asset_tools,
         auth_tools,
         category_tools,
+        finance_tools,
         ledger_tools,
         recurring_tools,
         stats_tools,
@@ -36,6 +37,7 @@ def _register_tools() -> None:
     recurring_tools.register(mcp)
     category_tools.register(mcp)
     asset_tools.register(mcp)
+    finance_tools.register(mcp)
 
 
 _register_tools()

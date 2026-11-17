@@ -149,4 +149,9 @@ TOOL = {
         "bookkeeping tips only (not investment advice). "
         "财务概况与记账建议（含固定资产，不含理财建议）。"
     ),
+    "finance_upcoming": (
+        "List scheduled income/expense occurrences and wanted wishlist items with a planned date, "
+        "for a date range of at most 366 days, future only. Returns lists and totals; no advice. "
+        "列出日期范围内将发生的定时收支与有计划日期的愿望，只给清单与合计。"
+    ),
 }
