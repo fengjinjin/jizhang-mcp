@@ -21,6 +21,17 @@ class LedgerAddBatchOut(BaseModel):
     items: list
 
 
+def _normalize_source_key(source_key: str | None) -> str | None:
+    if source_key is None:
+        return None
+    key = source_key.strip()
+    if not key:
+        return None
+    if len(key) > 128:
+        raise ValidationAppError("source_key 最长 128 个字符", hint="缩短来源标识后重试")
+    return key
+
+
 async def add_entry(
     session: AsyncSession,
     user_id: int,
@@ -34,7 +45,9 @@ async def add_entry(
     wishlist_item_id: int | None = None,
     mark_wishlist_bought: bool = False,
     idempotency_key: str | None = None,
+    source_key: str | None = None,
 ) -> LedgerEntryOut:
+    source_key = _normalize_source_key(source_key)
     amt = quantize_money(amount)
     if amt <= 0:
         raise ValidationAppError("金额须大于 0")
@@ -50,6 +63,7 @@ async def add_entry(
         "currency": currency,
         "wishlist_item_id": wishlist_item_id,
         "mark_wishlist_bought": mark_wishlist_bought,
+        "source_key": source_key,
     }
     replayed = False
     if idempotency_key:
@@ -62,6 +76,11 @@ async def add_entry(
             data = existing.response_json
             data["replayed"] = True
             return LedgerEntryOut.model_validate(data)
+
+    if source_key:
+        existing = await ledger_repo.get_by_source_key(session, user_id, source_key)
+        if existing:
+            return await ledger_to_out(session, existing, skipped=True)
 
     resolved = await category_service.resolve_or_create(session, user_id, direction, category)
     occurred = parse_occurred_at(occurred_at)
@@ -80,7 +99,13 @@ async def add_entry(
         occurred_at=occurred,
         note=note,
         wishlist_item_id=wishlist_item_id,
+        source_key=source_key,
     )
+    if entry is None:
+        existing = await ledger_repo.get_by_source_key(session, user_id, source_key)
+        if existing is None:
+            raise ValidationAppError("source_key 冲突但未找到已有流水", hint="稍后重试")
+        return await ledger_to_out(session, existing, skipped=True)
     if mark_wishlist_bought and wishlist_item_id:
         item = await wishlist_repo.get_item(session, user_id, wishlist_item_id)
         item.status = "bought"
@@ -117,6 +142,7 @@ async def add_batch(
         previews = []
         for i, e in enumerate(entries):
             try:
+                source_key = _normalize_source_key(e.get("source_key"))
                 resolved = await category_service.resolve_or_create(
                     session, user_id, e["direction"], e["category"]
                 )
@@ -128,6 +154,7 @@ async def add_batch(
                         "resolved_path": resolved.path,
                         "resolution": resolved.resolution,
                         "note": e.get("note"),
+                        "source_key": source_key,
                     }
                 )
             except ValidationAppError as exc:
@@ -157,6 +184,12 @@ async def add_batch(
     try:
         for i, e in enumerate(entries):
             try:
+                source_key = _normalize_source_key(e.get("source_key"))
+                if source_key:
+                    existing = await ledger_repo.get_by_source_key(session, user_id, source_key)
+                    if existing:
+                        items_out.append(await ledger_to_out(session, existing, skipped=True))
+                        continue
                 resolved = await category_service.resolve_or_create(
                     session, user_id, e["direction"], e["category"]
                 )
@@ -174,7 +207,14 @@ async def add_batch(
                     category_path=resolved.path,
                     occurred_at=parse_occurred_at(e.get("occurred_at")),
                     note=e.get("note"),
+                    source_key=source_key,
                 )
+                if entry is None:
+                    existing = await ledger_repo.get_by_source_key(session, user_id, source_key)
+                    if existing is None:
+                        raise ValidationAppError("source_key 冲突但未找到已有流水", hint="稍后重试")
+                    items_out.append(await ledger_to_out(session, existing, skipped=True))
+                    continue
                 items_out.append(
                     await ledger_to_out(session, entry, resolution=resolved.resolution)
                 )

@@ -46,10 +46,11 @@ TOOL = {
     ),
     "ledger_add": (
         "Add one ledger entry: direction, amount, category (e.g. 餐饮-午餐), optional note/date. "
-        "Supports idempotency_key. 记一笔收支。"
+        "A stable source_key makes imports idempotent; an existing key returns the prior entry with skipped=true. "
+        "记一笔收支；普通聊天记账不必传 source_key。"
     ),
     "ledger_add_batch": (
-        "Add multiple entries; use dry_run=true to preview first. Idempotent per entry key. "
+        "Add multiple entries; use dry_run=true to preview first. Each entry may carry source_key; existing keys are skipped. "
         "批量记账，可预览。"
     ),
     "ledger_list": (

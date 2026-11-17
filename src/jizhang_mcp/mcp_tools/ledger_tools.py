@@ -25,6 +25,9 @@ def register(mcp: FastMCP) -> None:
         wishlist_item_id: IdInt | None = None,
         mark_wishlist_bought: bool = False,
         idempotency_key: Annotated[str | None, Field(description="幂等键，≤64")] = None,
+        source_key: Annotated[
+            str | None, Field(description="稳定导入键，≤128；同用户重复则跳过")
+        ] = None,
     ) -> LedgerEntryOut:
         factory = get_session_factory()
         async with factory() as session:
@@ -40,12 +43,15 @@ def register(mcp: FastMCP) -> None:
                 wishlist_item_id=wishlist_item_id,
                 mark_wishlist_bought=mark_wishlist_bought,
                 idempotency_key=idempotency_key,
+                source_key=source_key,
             )
 
     @mcp.tool(name="ledger_add_batch", description=TOOL["ledger_add_batch"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def ledger_add_batch(
-        entries: Annotated[list[dict], Field(description="流水数组，每笔字段同 ledger_add")],
+        entries: Annotated[
+            list[dict], Field(description="流水数组，每笔字段同 ledger_add，可含 source_key")
+        ],
         dry_run: bool = False,
         idempotency_key: str | None = None,
     ):

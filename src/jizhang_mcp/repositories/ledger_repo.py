@@ -21,11 +21,32 @@ async def get_entry(session: AsyncSession, user_id: int, entry_id: int) -> Ledge
     return row
 
 
-async def insert_entry(session: AsyncSession, **kwargs) -> LedgerEntry:
+async def insert_entry(session: AsyncSession, **kwargs) -> LedgerEntry | None:
+    source_key = kwargs.get("source_key")
+    if source_key:
+        stmt = (
+            insert(LedgerEntry)
+            .values(**kwargs)
+            .on_conflict_do_nothing(
+                index_elements=["user_id", "source_key"],
+                index_where=(LedgerEntry.deleted_at.is_(None)) & LedgerEntry.source_key.is_not(None),
+            )
+            .returning(LedgerEntry)
+        )
+        return await session.scalar(stmt)
     row = LedgerEntry(**kwargs)
     session.add(row)
     await session.flush()
     return row
+
+
+async def get_by_source_key(session: AsyncSession, user_id: int, source_key: str) -> LedgerEntry | None:
+    return await session.scalar(
+        select(LedgerEntry).where(
+            _active(user_id),
+            LedgerEntry.source_key == source_key,
+        )
+    )
 
 
 async def soft_delete(session: AsyncSession, user_id: int, entry_id: int, deleted_at: datetime) -> LedgerEntry:

@@ -27,6 +27,7 @@ class LedgerEntry(Base):
         BigInteger, ForeignKey("recurring_rules.id", ondelete="SET NULL"), nullable=True
     )
     scheduled_for_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    source_key: Mapped[str | None] = mapped_column(String(128), nullable=True)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

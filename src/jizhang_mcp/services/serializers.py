@@ -35,7 +35,9 @@ class LedgerEntryOut(BaseModel):
     wishlist_item_id: str | None
     recurring_rule_id: str | None
     scheduled_for_date: str | None
+    source_key: str | None = None
     replayed: bool = False
+    skipped: bool = False
     created_at: str
     deleted: bool | None = None
 
@@ -47,7 +49,13 @@ def _summary(entry: LedgerEntry) -> str:
     return f"{dpart} {entry.direction} {money_str(entry.amount)} {entry.category_path} {note}".strip()
 
 
-async def ledger_to_out(session, entry: LedgerEntry, resolution: str | None = None, replayed: bool = False) -> LedgerEntryOut:
+async def ledger_to_out(
+    session,
+    entry: LedgerEntry,
+    resolution: str | None = None,
+    replayed: bool = False,
+    skipped: bool = False,
+) -> LedgerEntryOut:
     parts = entry.category_path.split("-")
     primary = parts[0]
     secondary = parts[1] if len(parts) > 1 else None
@@ -68,7 +76,9 @@ async def ledger_to_out(session, entry: LedgerEntry, resolution: str | None = No
         wishlist_item_id=id_str(entry.wishlist_item_id) if entry.wishlist_item_id else None,
         recurring_rule_id=id_str(entry.recurring_rule_id) if entry.recurring_rule_id else None,
         scheduled_for_date=entry.scheduled_for_date.isoformat() if entry.scheduled_for_date else None,
+        source_key=entry.source_key,
         replayed=replayed,
+        skipped=skipped,
         created_at=iso_local(entry.created_at),
     )
 
