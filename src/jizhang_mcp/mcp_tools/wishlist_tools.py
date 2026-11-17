@@ -39,13 +39,6 @@ def register(mcp: FastMCP) -> None:
         async with factory() as session:
             return await wishlist_service.list_items(session, get_principal().user_id, status, limit, offset)
 
-    @mcp.tool(name="wishlist_get", description=TOOL["wishlist_get"], annotations={"readOnlyHint": True})
-    @mcp_boundary
-    async def wishlist_get(wishlist_item_id: IdInt):
-        factory = get_session_factory()
-        async with factory() as session:
-            return await wishlist_service.get_item(session, get_principal().user_id, wishlist_item_id)
-
     @mcp.tool(name="wishlist_update", description=TOOL["wishlist_update"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def wishlist_update(

@@ -60,13 +60,6 @@ def register(mcp: FastMCP) -> None:
         async with factory() as session:
             return await recurring_service.list_rules(session, get_principal().user_id, status, limit, offset)
 
-    @mcp.tool(name="recurring_get", description=TOOL["recurring_get"], annotations={"readOnlyHint": True})
-    @mcp_boundary
-    async def recurring_get(rule_id: IdInt):
-        factory = get_session_factory()
-        async with factory() as session:
-            return recurring_to_out(await recurring_repo.get_rule(session, get_principal().user_id, rule_id))
-
     @mcp.tool(name="recurring_update", description=TOOL["recurring_update"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def recurring_update(

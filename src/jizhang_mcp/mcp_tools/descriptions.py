@@ -93,9 +93,6 @@ TOOL = {
     "wishlist_list": (
         "List wishlist items (filter by status). 愿望清单列表。"
     ),
-    "wishlist_get": (
-        "Get one wishlist item. 愿望详情。"
-    ),
     "wishlist_update": (
         "Update title, price, status (wanted/bought/cancelled), etc. "
         "更新愿望项。"
@@ -114,9 +111,6 @@ TOOL = {
     ),
     "recurring_list": (
         "List recurring rules. 定时规则列表。"
-    ),
-    "recurring_get": (
-        "Get one recurring rule. 定时规则详情。"
     ),
     "recurring_update": (
         "Update amount, schedule, category, or title of a rule. "
