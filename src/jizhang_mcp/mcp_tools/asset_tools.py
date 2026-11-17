@@ -7,7 +7,7 @@ from jizhang_mcp.db.engine import get_session_factory
 from jizhang_mcp.mcp_tools.boundary import mcp_boundary
 from jizhang_mcp.mcp_tools.descriptions import TOOL
 from jizhang_mcp.security.principal import get_principal
-from jizhang_mcp.services import asset_service, finance_service
+from jizhang_mcp.services import asset_service
 from jizhang_mcp.util.ids import IdInt
 
 SideT = Literal["asset", "liability"]
@@ -108,12 +108,3 @@ def register(mcp: FastMCP) -> None:
         factory = get_session_factory()
         async with factory() as session:
             return await asset_service.delete_asset(session, get_principal().user_id, asset_id)
-
-    @mcp.tool(name="finance_overview", description=TOOL["finance_overview"], annotations={"readOnlyHint": True})
-    @mcp_boundary
-    async def finance_overview(recent_days: int = 30, currency: str = "CNY"):
-        factory = get_session_factory()
-        async with factory() as session:
-            return await finance_service.overview(
-                session, get_principal().user_id, recent_days=recent_days, currency=currency
-            )

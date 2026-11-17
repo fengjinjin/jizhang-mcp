@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import calendar
-import logging
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -14,9 +13,6 @@ from jizhang_mcp.services import category_service
 from jizhang_mcp.services.serializers import ListResult, RecurringRuleOut, recurring_to_out
 from jizhang_mcp.util.money import quantize_money
 from jizhang_mcp.util.time_util import parse_date_only, utcnow
-
-logger = logging.getLogger("jizhang")
-
 
 def _rule_tz(rule: RecurringRule) -> ZoneInfo:
     return ZoneInfo(rule.timezone)
@@ -273,7 +269,4 @@ async def settle_due_rules(session: AsyncSession, user_id: int | None = None) ->
             rule = await session.get(RecurringRule, rid)
             if not rule or rule.user_id != user_id:
                 continue
-        try:
-            await settle_one(session, rid)
-        except Exception:
-            logger.exception("settle recurring rule failed id=%s", rid)
+        await settle_one(session, rid)

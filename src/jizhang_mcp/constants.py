@@ -85,9 +85,6 @@ WISHLIST_DISCLAIMER = (
 )
 ASSET_DISCLAIMER = "资产价值由用户自行填写，不是市场报价或评估结果，不构成投资或理财建议。"
 UPCOMING_DISCLAIMER = "只列出已登记的定时规则与愿望清单，未登记的收支不在其中。"
-OVERVIEW_DISCLAIMER = (
-    "概况只汇总已记账目和用户自填的资产估值，建议只针对记账与消费习惯，不构成投资或理财建议。"
-)
 
 PROTECTED_TOOL_NAMES = frozenset(
     {
@@ -123,7 +120,6 @@ PROTECTED_TOOL_NAMES = frozenset(
         "asset_get",
         "asset_update",
         "asset_delete",
-        "finance_overview",
         "finance_upcoming",
     }
 )
