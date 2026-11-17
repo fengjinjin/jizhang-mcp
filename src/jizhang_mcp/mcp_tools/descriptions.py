@@ -101,8 +101,9 @@ TOOL = {
         "Soft-delete a wishlist item. 删除愿望项。"
     ),
     "wishlist_evaluate": (
-        "Estimate affordability from recent ledger surplus vs price (no investment advice). "
-        "按已记账目评估买得起与否。"
+        "Return posted income, expense and surplus for the window, plus the item price and wanted total. "
+        "Use this only for those facts; decide affordability yourself and call asset_list / finance_upcoming separately. "
+        "No purchase, investment or financial advice. 愿望评估只返回已记账目与价格事实。"
     ),
     "recurring_add": (
         "Create recurring income/expense rule (daily/weekly/monthly/yearly). "

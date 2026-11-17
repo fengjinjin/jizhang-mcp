@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 from datetime import timedelta
 from decimal import Decimal
 
@@ -80,14 +79,8 @@ class WishlistEvaluateOut(BaseModel):
     surplus: str
     income_count: int
     entry_count: int
-    thin_data: bool
     item: dict | None = None
-    coverage_ratio: float | None = None
-    remaining_after_purchase: str | None = None
-    days_of_surplus_needed: int | None = None
     wanted_total: str | None = None
-    wanted_coverage_ratio: float | None = None
-    income_warning: str | None = None
     disclaimer: str
 
 
@@ -133,25 +126,9 @@ async def evaluate(
     te = quantize_money(te or 0)
     surplus = ti - te
     item_obj = None
-    price = estimated_price
     if wishlist_item_id:
         item = await wishlist_repo.get_item(session, user_id, wishlist_item_id)
         item_obj = wishlist_to_out(item).model_dump()
-        if price is None and item.estimated_price is not None:
-            price = item.estimated_price
-
-    coverage = None
-    remaining = None
-    days_needed = None
-    if price is not None:
-        price = quantize_money(price)
-        if price > 0:
-            coverage = float(surplus / price)
-        remaining = money_str(surplus - price)
-        window_days = max((dt - df).days, 1)
-        daily = surplus / Decimal(window_days)
-        if daily > 0:
-            days_needed = math.ceil(float(price / daily))
 
     wanted_total_val = await session.scalar(
         select(func.coalesce(func.sum(WishlistItem.estimated_price), 0)).where(
@@ -163,9 +140,7 @@ async def evaluate(
         )
     )
     wanted_total = quantize_money(wanted_total_val or 0)
-    wcr = float(wanted_total / surplus) if surplus > 0 else None
-
-    out = WishlistEvaluateOut(
+    return WishlistEvaluateOut(
         currency=currency,
         baseline=baseline,
         recent_days=recent_days,
@@ -174,15 +149,7 @@ async def evaluate(
         surplus=money_str(surplus),
         income_count=int(inc_c),
         entry_count=int(ec),
-        thin_data=int(ec) < 5,
         item=item_obj,
-        coverage_ratio=coverage,
-        remaining_after_purchase=remaining,
-        days_of_surplus_needed=days_needed,
         wanted_total=money_str(wanted_total),
-        wanted_coverage_ratio=wcr,
         disclaimer=WISHLIST_DISCLAIMER,
     )
-    if int(inc_c) == 0:
-        out.income_warning = "统计区间内无收入记录，可能错开了发薪日"
-    return out
