@@ -5,6 +5,7 @@ from pydantic import Field
 
 from jizhang_mcp.db.engine import get_session_factory
 from jizhang_mcp.mcp_tools.boundary import mcp_boundary
+from jizhang_mcp.mcp_tools.descriptions import TOOL
 from jizhang_mcp.security.principal import get_principal
 from jizhang_mcp.services import ledger_service
 from jizhang_mcp.services.serializers import LedgerEntryOut
@@ -12,7 +13,7 @@ from jizhang_mcp.util.ids import IdInt
 
 
 def register(mcp: FastMCP) -> None:
-    @mcp.tool(name="ledger_add", annotations={"readOnlyHint": False})
+    @mcp.tool(name="ledger_add", description=TOOL["ledger_add"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def ledger_add(
         direction: Annotated[Literal["expense", "income"], Field(description="支出或收入")],
@@ -41,7 +42,7 @@ def register(mcp: FastMCP) -> None:
                 idempotency_key=idempotency_key,
             )
 
-    @mcp.tool(name="ledger_add_batch", annotations={"readOnlyHint": False})
+    @mcp.tool(name="ledger_add_batch", description=TOOL["ledger_add_batch"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def ledger_add_batch(
         entries: Annotated[list[dict], Field(description="流水数组，每笔字段同 ledger_add")],
@@ -54,7 +55,7 @@ def register(mcp: FastMCP) -> None:
                 session, get_principal().user_id, entries, dry_run=dry_run, idempotency_key=idempotency_key
             )
 
-    @mcp.tool(name="ledger_list", annotations={"readOnlyHint": True})
+    @mcp.tool(name="ledger_list", description=TOOL["ledger_list"], annotations={"readOnlyHint": True})
     @mcp_boundary
     async def ledger_list(
         date_from: str | None = None,
@@ -92,14 +93,14 @@ def register(mcp: FastMCP) -> None:
                 offset=offset,
             )
 
-    @mcp.tool(name="ledger_get", annotations={"readOnlyHint": True})
+    @mcp.tool(name="ledger_get", description=TOOL["ledger_get"], annotations={"readOnlyHint": True})
     @mcp_boundary
     async def ledger_get(entry_id: IdInt) -> LedgerEntryOut:
         factory = get_session_factory()
         async with factory() as session:
             return await ledger_service.get_entry(session, get_principal().user_id, entry_id)
 
-    @mcp.tool(name="ledger_update", annotations={"readOnlyHint": False})
+    @mcp.tool(name="ledger_update", description=TOOL["ledger_update"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def ledger_update(
         entry_id: IdInt,
@@ -126,7 +127,7 @@ def register(mcp: FastMCP) -> None:
         async with factory() as session:
             return await ledger_service.update_entry(session, get_principal().user_id, entry_id, patch)
 
-    @mcp.tool(name="ledger_delete", annotations={"destructiveHint": True})
+    @mcp.tool(name="ledger_delete", description=TOOL["ledger_delete"], annotations={"destructiveHint": True})
     @mcp_boundary
     async def ledger_delete(entry_id: IdInt) -> LedgerEntryOut:
         factory = get_session_factory()

@@ -76,7 +76,7 @@ def sse_uvicorn_server():
         **os.environ,
         "JIZHANG_DATABASE_URL": os.environ.get(
             "JIZHANG_DATABASE_URL",
-            "postgresql+asyncpg://jizhang:jizhang@127.0.0.1:5432/jizhang",
+            "postgresql+asyncpg://jizhang:jizhang@127.0.0.1:5432/jizhang_test",
         ),
         "JIZHANG_JWT_SECRET": os.environ.get("JIZHANG_JWT_SECRET", "test-jwt-secret-32chars-minimum"),
         "JIZHANG_REGISTER_RATE_PER_HOUR": "1000",
@@ -123,7 +123,10 @@ def sse_uvicorn_server():
         out, err = proc.communicate(timeout=3)
         raise RuntimeError(f"uvicorn failed to start: {err.decode()[:500]} {out.decode()[:200]}")
     yield base, proc
-    proc.send_signal(signal.SIGINT)
+    if os.name == "nt":
+        proc.terminate()
+    else:
+        proc.send_signal(signal.SIGINT)
     try:
         proc.wait(timeout=8)
     except subprocess.TimeoutExpired:

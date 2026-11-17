@@ -4,13 +4,14 @@ from fastmcp import FastMCP
 
 from jizhang_mcp.db.engine import get_session_factory
 from jizhang_mcp.mcp_tools.boundary import mcp_boundary
+from jizhang_mcp.mcp_tools.descriptions import TOOL
 from jizhang_mcp.security.principal import get_principal
 from jizhang_mcp.services import category_service
 from jizhang_mcp.util.ids import IdInt, id_str
 
 
 def register(mcp: FastMCP) -> None:
-    @mcp.tool(name="category_list", annotations={"readOnlyHint": True})
+    @mcp.tool(name="category_list", description=TOOL["category_list"], annotations={"readOnlyHint": True})
     @mcp_boundary
     async def category_list(direction: Literal["expense", "income"] | None = None):
         factory = get_session_factory()
@@ -18,7 +19,7 @@ def register(mcp: FastMCP) -> None:
             tree = await category_service.list_category_tree(session, get_principal().user_id, direction)
             return tree
 
-    @mcp.tool(name="category_add", annotations={"readOnlyHint": False})
+    @mcp.tool(name="category_add", description=TOOL["category_add"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def category_add(
         direction: Literal["expense", "income"],
@@ -42,7 +43,7 @@ def register(mcp: FastMCP) -> None:
                 "category_path": path,
             }
 
-    @mcp.tool(name="category_delete", annotations={"destructiveHint": True})
+    @mcp.tool(name="category_delete", description=TOOL["category_delete"], annotations={"destructiveHint": True})
     @mcp_boundary
     async def category_delete(category_id: IdInt):
         factory = get_session_factory()

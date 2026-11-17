@@ -5,6 +5,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from jizhang_mcp.constants import ASSET_KINDS
+from jizhang_mcp.db.models.asset import Asset
 from jizhang_mcp.db.models.category import Category
 from jizhang_mcp.db.models.ledger import LedgerEntry
 from jizhang_mcp.db.models.recurring import RecurringRule
@@ -96,6 +98,40 @@ def wishlist_to_out(item: WishlistItem, deleted: bool = False) -> WishlistItemOu
         status=item.status,
         note=item.note,
         created_at=iso_local(item.created_at),
+        deleted=True if deleted else None,
+    )
+
+
+class AssetOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    kind: str
+    kind_label: str
+    name: str
+    currency: str
+    value: str
+    valued_at: str
+    purchase_price: str | None
+    purchased_at: str | None
+    note: str | None
+    created_at: str
+    deleted: bool | None = None
+
+
+def asset_to_out(asset: Asset, deleted: bool = False) -> AssetOut:
+    return AssetOut(
+        id=id_str(asset.id),
+        kind=asset.kind,
+        kind_label=ASSET_KINDS.get(asset.kind, asset.kind),
+        name=asset.name,
+        currency=asset.currency,
+        value=money_str(asset.value),
+        valued_at=asset.valued_at.isoformat(),
+        purchase_price=money_str(asset.purchase_price) if asset.purchase_price is not None else None,
+        purchased_at=asset.purchased_at.isoformat() if asset.purchased_at else None,
+        note=asset.note,
+        created_at=iso_local(asset.created_at),
         deleted=True if deleted else None,
     )
 

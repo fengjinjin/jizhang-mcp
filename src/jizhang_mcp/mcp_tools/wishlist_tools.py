@@ -4,13 +4,14 @@ from fastmcp import FastMCP
 
 from jizhang_mcp.db.engine import get_session_factory
 from jizhang_mcp.mcp_tools.boundary import mcp_boundary
+from jizhang_mcp.mcp_tools.descriptions import TOOL
 from jizhang_mcp.security.principal import get_principal
 from jizhang_mcp.services import wishlist_service
 from jizhang_mcp.util.ids import IdInt
 
 
 def register(mcp: FastMCP) -> None:
-    @mcp.tool(name="wishlist_add", annotations={"readOnlyHint": False})
+    @mcp.tool(name="wishlist_add", description=TOOL["wishlist_add"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def wishlist_add(
         title: str,
@@ -31,21 +32,21 @@ def register(mcp: FastMCP) -> None:
                 note=note,
             )
 
-    @mcp.tool(name="wishlist_list", annotations={"readOnlyHint": True})
+    @mcp.tool(name="wishlist_list", description=TOOL["wishlist_list"], annotations={"readOnlyHint": True})
     @mcp_boundary
     async def wishlist_list(status: str | None = None, limit: int = 50, offset: int = 0):
         factory = get_session_factory()
         async with factory() as session:
             return await wishlist_service.list_items(session, get_principal().user_id, status, limit, offset)
 
-    @mcp.tool(name="wishlist_get", annotations={"readOnlyHint": True})
+    @mcp.tool(name="wishlist_get", description=TOOL["wishlist_get"], annotations={"readOnlyHint": True})
     @mcp_boundary
     async def wishlist_get(wishlist_item_id: IdInt):
         factory = get_session_factory()
         async with factory() as session:
             return await wishlist_service.get_item(session, get_principal().user_id, wishlist_item_id)
 
-    @mcp.tool(name="wishlist_update", annotations={"readOnlyHint": False})
+    @mcp.tool(name="wishlist_update", description=TOOL["wishlist_update"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def wishlist_update(
         wishlist_item_id: IdInt,
@@ -72,14 +73,14 @@ def register(mcp: FastMCP) -> None:
         async with factory() as session:
             return await wishlist_service.update_item(session, get_principal().user_id, wishlist_item_id, patch)
 
-    @mcp.tool(name="wishlist_delete", annotations={"destructiveHint": True})
+    @mcp.tool(name="wishlist_delete", description=TOOL["wishlist_delete"], annotations={"destructiveHint": True})
     @mcp_boundary
     async def wishlist_delete(wishlist_item_id: IdInt):
         factory = get_session_factory()
         async with factory() as session:
             return await wishlist_service.delete_item(session, get_principal().user_id, wishlist_item_id)
 
-    @mcp.tool(name="wishlist_evaluate", annotations={"readOnlyHint": True})
+    @mcp.tool(name="wishlist_evaluate", description=TOOL["wishlist_evaluate"], annotations={"readOnlyHint": True})
     @mcp_boundary
     async def wishlist_evaluate(
         wishlist_item_id: IdInt | None = None,

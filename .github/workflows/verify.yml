@@ -14,11 +14,11 @@ jobs:
         env:
           POSTGRES_USER: jizhang
           POSTGRES_PASSWORD: jizhang
-          POSTGRES_DB: jizhang
+          POSTGRES_DB: jizhang_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U jizhang -d jizhang"
+          --health-cmd "pg_isready -U jizhang -d jizhang_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -32,13 +32,13 @@ jobs:
 
       - name: Wheel 构建与安装冒烟
         env:
-          JIZHANG_DATABASE_URL: postgresql+asyncpg://jizhang:jizhang@127.0.0.1:5432/jizhang
+          JIZHANG_DATABASE_URL: postgresql+asyncpg://jizhang:jizhang@127.0.0.1:5432/jizhang_test
           JIZHANG_JWT_SECRET: ci-jwt-secret-not-for-production
         run: bash scripts/verify_build.sh
 
       - name: 安装开发依赖并运行 pytest
         env:
-          JIZHANG_DATABASE_URL: postgresql+asyncpg://jizhang:jizhang@127.0.0.1:5432/jizhang
+          JIZHANG_DATABASE_URL: postgresql+asyncpg://jizhang:jizhang@127.0.0.1:5432/jizhang_test
           JIZHANG_JWT_SECRET: ci-jwt-secret-not-for-production
           JIZHANG_REGISTER_RATE_PER_HOUR: "1000"
         run: |

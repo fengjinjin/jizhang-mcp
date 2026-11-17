@@ -7,11 +7,22 @@ from sqlalchemy import text
 
 os.environ.setdefault(
     "JIZHANG_DATABASE_URL",
-    "postgresql+asyncpg://jizhang:jizhang@127.0.0.1:5432/jizhang",
+    "postgresql+asyncpg://jizhang:jizhang@127.0.0.1:5432/jizhang_test",
 )
 os.environ.setdefault("JIZHANG_JWT_SECRET", "test-jwt-secret-32chars-minimum")
 os.environ["JIZHANG_REGISTER_RATE_PER_HOUR"] = "1000"
 os.environ.setdefault("FASTMCP_JSON_RESPONSE", "true")
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _refuse_non_test_database():
+    from sqlalchemy.engine import make_url
+
+    from jizhang_mcp.config import get_settings
+
+    name = make_url(get_settings().database_url).database or ""
+    if not name.endswith("_test"):
+        raise RuntimeError(f"测试会清空所有表，只能跑在 *_test 库上，当前库：{name}")
 
 
 @pytest.fixture(autouse=True)
@@ -51,6 +62,7 @@ async def db_session(app_db):
             "ledger_entries",
             "recurring_rules",
             "wishlist_items",
+            "assets",
             "categories",
             "api_keys",
             "users",

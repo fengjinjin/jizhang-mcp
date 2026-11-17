@@ -77,6 +77,17 @@ TOP_EXPENSES_DISCLAIMER = "排行仅包含已经记下的支出。"
 WISHLIST_DISCLAIMER = (
     "评估只使用已经记入账本的收支结余，不预测未来收入，不构成购买建议、投资建议或理财建议。"
 )
+ASSET_DISCLAIMER = "资产价值由用户自行填写，不是市场报价或评估结果，不构成投资或理财建议。"
+OVERVIEW_DISCLAIMER = (
+    "概况只汇总已记账目和用户自填的资产估值，建议只针对记账与消费习惯，不构成投资或理财建议。"
+)
+
+# 固定资产类型。新增类型只需在这里加一行，不用改表结构。
+ASSET_KINDS: dict[str, str] = {
+    "vehicle": "车辆",
+    "property": "房产",
+    "other": "其他固定资产",
+}
 
 PROTECTED_TOOL_NAMES = frozenset(
     {
@@ -107,6 +118,12 @@ PROTECTED_TOOL_NAMES = frozenset(
         "category_list",
         "category_add",
         "category_delete",
+        "asset_add",
+        "asset_list",
+        "asset_get",
+        "asset_update",
+        "asset_delete",
+        "finance_overview",
     }
 )
 

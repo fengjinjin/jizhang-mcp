@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from jizhang_mcp.constants import ALL_AUTHENTICATED_TOOLS, GUEST_TOOLS
 from jizhang_mcp.db.engine import get_session_factory
 from jizhang_mcp.mcp_tools.boundary import mcp_boundary
+from jizhang_mcp.mcp_tools.descriptions import TOOL
 from jizhang_mcp.middleware.mcp_auth import extract_api_key
 from jizhang_mcp.repositories import category_repo
 from jizhang_mcp.security.principal import get_principal
@@ -51,7 +52,7 @@ class SessionUnlockOut(BaseModel):
 
 
 def register(mcp: FastMCP) -> None:
-    @mcp.tool(name="auth_status", annotations={"readOnlyHint": True})
+    @mcp.tool(name="auth_status", description=TOOL["auth_status"], annotations={"readOnlyHint": True})
     @mcp_boundary
     async def auth_status() -> AuthStatusOut:
         p = get_principal()
@@ -85,7 +86,11 @@ def register(mcp: FastMCP) -> None:
             primary_categories=primary,
         )
 
-    @mcp.tool(name="account_register", annotations={"readOnlyHint": False, "destructiveHint": False})
+    @mcp.tool(
+        name="account_register",
+        description=TOOL["account_register"],
+        annotations={"readOnlyHint": False, "destructiveHint": False},
+    )
     @mcp_boundary
     async def account_register(
         username: Annotated[str, Field(description="用户名，3～32")],
@@ -110,7 +115,7 @@ def register(mcp: FastMCP) -> None:
             ),
         )
 
-    @mcp.tool(name="auth_verify_passphrase")
+    @mcp.tool(name="auth_verify_passphrase", description=TOOL["auth_verify_passphrase"])
     @mcp_boundary
     async def auth_verify_passphrase(
         passphrase: Annotated[str, Field(description="本轮用户输入的暗号")],
@@ -124,7 +129,7 @@ def register(mcp: FastMCP) -> None:
             await session.commit()
         return SessionUnlockOut(session_unlocked=True, ttl_seconds=ttl)
 
-    @mcp.tool(name="auth_lock_session", annotations={"readOnlyHint": False})
+    @mcp.tool(name="auth_lock_session", description=TOOL["auth_lock_session"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def auth_lock_session() -> SessionUnlockOut:
         p = get_principal()
@@ -133,7 +138,7 @@ def register(mcp: FastMCP) -> None:
         unlock_store.lock(p.api_key_id, p.session_key)
         return SessionUnlockOut(session_unlocked=False, passphrase_enabled=True)
 
-    @mcp.tool(name="auth_update_passphrase", annotations={"destructiveHint": True})
+    @mcp.tool(name="auth_update_passphrase", description=TOOL["auth_update_passphrase"], annotations={"destructiveHint": True})
     @mcp_boundary
     async def auth_update_passphrase(
         new_passphrase: Annotated[str | None, Field(description="新暗号；null 关闭")] = None,

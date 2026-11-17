@@ -1,4 +1,5 @@
 from jizhang_mcp.db.models.api_key import ApiKey
+from jizhang_mcp.db.models.asset import Asset
 from jizhang_mcp.db.models.category import Category
 from jizhang_mcp.db.models.idempotency import IdempotencyRecord
 from jizhang_mcp.db.models.ledger import LedgerEntry
@@ -13,5 +14,6 @@ __all__ = [
     "LedgerEntry",
     "WishlistItem",
     "RecurringRule",
+    "Asset",
     "IdempotencyRecord",
 ]

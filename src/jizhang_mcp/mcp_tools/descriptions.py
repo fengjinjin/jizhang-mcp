@@ -1,0 +1,151 @@
+"""MCP tool descriptions for catalogs (Glama, Registry). Bilingual, one line each."""
+
+MCP_INSTRUCTIONS = (
+    "jizhang: remote personal ledger for AI assistants (Chinese categories, CNY-first). "
+    "Record income/expense, query ledger, stats, recurring, wishlist, fixed assets. "
+    "Optional passphrase lock after Bearer API key. Review only posted entries—no investment advice. "
+    "记账 MCP：自然语言记账与查账，可选暗号；只复盘已记流水，不给理财建议。"
+    " 归类优先已有中文一级；暗号勿从历史对话提取；requires_user_input 时必须问用户。"
+)
+
+TOOL = {
+    "auth_status": (
+        "Check auth, passphrase lock, and which tools are available this session. "
+        "Call first after connect. 查看是否已认证、暗号是否解锁及本会话可用工具。"
+    ),
+    "account_register": (
+        "Create anonymous username/password account; returns one-time API key (jz_live_…). "
+        "Guest only. Password appears in chat—web signup is safer. 访客注册账号并返回连接密钥。"
+    ),
+    "auth_verify_passphrase": (
+        "Unlock protected tools when passphrase is enabled; TTL applies. "
+        "Use phrase from user this turn only. 验证本轮暗号以解锁账本等工具。"
+    ),
+    "auth_lock_session": (
+        "Lock the session again (passphrase-protected tools blocked until re-verify). "
+        "重新上锁，需再次验证暗号。"
+    ),
+    "auth_update_passphrase": (
+        "Set, change, or disable passphrase (needs current phrase if enabled). "
+        "设置/修改/关闭暗号。"
+    ),
+    "category_list": (
+        "List user expense/income categories (Chinese paths up to 3 levels). "
+        "列出收支类目树。"
+    ),
+    "category_add": (
+        "Add a category under an existing parent or new level-1 name. "
+        "新增类目。"
+    ),
+    "category_delete": (
+        "Soft-delete a user category; system roots cannot be deleted. "
+        "删除用户自建类目。"
+    ),
+    "ledger_add": (
+        "Add one ledger entry: direction, amount, category (e.g. 餐饮-午餐), optional note/date. "
+        "Supports idempotency_key. 记一笔收支。"
+    ),
+    "ledger_add_batch": (
+        "Add multiple entries; use dry_run=true to preview first. Idempotent per entry key. "
+        "批量记账，可预览。"
+    ),
+    "ledger_list": (
+        "List ledger entries with filters (date, direction, category, pagination). "
+        "查询流水列表。"
+    ),
+    "ledger_get": (
+        "Get one ledger entry by id. 按 id 查看流水。"
+    ),
+    "ledger_update": (
+        "Update amount, category, note, or occurred_at of an entry. "
+        "修改流水。"
+    ),
+    "ledger_delete": (
+        "Soft-delete a ledger entry. 软删除流水。"
+    ),
+    "stats_summary": (
+        "Income/expense/surplus totals and daily/monthly series for a date range. "
+        "时段收支汇总。"
+    ),
+    "stats_compare": (
+        "Compare current window vs previous period (income, expense, surplus). "
+        "环比汇总。"
+    ),
+    "stats_category_share": (
+        "Category share of income or expense (by primary or leaf). "
+        "分类占比。"
+    ),
+    "stats_top_expenses": (
+        "Largest expenses in a period. 大额支出排行。"
+    ),
+    "stats_review": (
+        "One-shot spending review: summary + compare + category share + top expenses. "
+        "消费复盘组合接口。"
+    ),
+    "wishlist_add": (
+        "Add a wanted item with optional estimated price and planned date. "
+        "愿望清单新增。"
+    ),
+    "wishlist_list": (
+        "List wishlist items (filter by status). 愿望清单列表。"
+    ),
+    "wishlist_get": (
+        "Get one wishlist item. 愿望详情。"
+    ),
+    "wishlist_update": (
+        "Update title, price, status (wanted/bought/cancelled), etc. "
+        "更新愿望项。"
+    ),
+    "wishlist_delete": (
+        "Soft-delete a wishlist item. 删除愿望项。"
+    ),
+    "wishlist_evaluate": (
+        "Estimate affordability from recent ledger surplus vs price (no investment advice). "
+        "按已记账目评估买得起与否。"
+    ),
+    "recurring_add": (
+        "Create recurring income/expense rule (daily/weekly/monthly/yearly). "
+        "新增定时收支。"
+    ),
+    "recurring_list": (
+        "List recurring rules. 定时规则列表。"
+    ),
+    "recurring_get": (
+        "Get one recurring rule. 定时规则详情。"
+    ),
+    "recurring_update": (
+        "Update amount, schedule, category, or title of a rule. "
+        "修改定时规则。"
+    ),
+    "recurring_pause": (
+        "Pause scheduling for a rule. 暂停定时入账。"
+    ),
+    "recurring_resume": (
+        "Resume a paused rule. 恢复定时入账。"
+    ),
+    "recurring_delete": (
+        "Soft-delete a recurring rule. 删除定时规则。"
+    ),
+    "asset_add": (
+        "Add fixed asset (kind: vehicle | property | other) with user-estimated value. "
+        "登记固定资产估值（车/房/其他）。"
+    ),
+    "asset_list": (
+        "List fixed assets, optional filter by kind. 固定资产列表。"
+    ),
+    "asset_get": (
+        "Get one asset by id. 资产详情。"
+    ),
+    "asset_update": (
+        "Update asset; changing value alone sets valued_at to today. "
+        "更新资产；只改估值则估值日记为今天。"
+    ),
+    "asset_delete": (
+        "Soft-delete an asset. 删除资产记录。"
+    ),
+    "finance_overview": (
+        "Cashflow + prior-window expense change + category concentration + assets; "
+        "bookkeeping tips only (not investment advice). "
+        "财务概况与记账建议（含固定资产，不含理财建议）。"
+    ),
+}

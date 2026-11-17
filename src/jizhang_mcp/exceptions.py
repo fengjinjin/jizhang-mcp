@@ -108,6 +108,12 @@ class WishlistItemNotFoundError(JizhangError):
     default_hint = "先调 wishlist_list 核对 id"
 
 
+class AssetNotFoundError(JizhangError):
+    code = "not_found"
+    http_status = 404
+    default_hint = "先调 asset_list 核对 asset_id"
+
+
 class RecurringRuleNotFoundError(JizhangError):
     code = "not_found"
     http_status = 404

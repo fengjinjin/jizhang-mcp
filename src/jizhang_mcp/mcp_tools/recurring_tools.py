@@ -6,6 +6,7 @@ from typing import Annotated
 
 from jizhang_mcp.db.engine import get_session_factory
 from jizhang_mcp.mcp_tools.boundary import mcp_boundary
+from jizhang_mcp.mcp_tools.descriptions import TOOL
 from jizhang_mcp.repositories import recurring_repo
 from jizhang_mcp.security.principal import get_principal
 from jizhang_mcp.services import recurring_service
@@ -14,7 +15,7 @@ from jizhang_mcp.util.ids import IdInt
 
 
 def register(mcp: FastMCP) -> None:
-    @mcp.tool(name="recurring_add", annotations={"readOnlyHint": False})
+    @mcp.tool(name="recurring_add", description=TOOL["recurring_add"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def recurring_add(
         title: Annotated[str, Field(description="规则标题")],
@@ -52,21 +53,21 @@ def register(mcp: FastMCP) -> None:
         async with factory() as session:
             return await recurring_service.add_rule(session, get_principal().user_id, payload)
 
-    @mcp.tool(name="recurring_list", annotations={"readOnlyHint": True})
+    @mcp.tool(name="recurring_list", description=TOOL["recurring_list"], annotations={"readOnlyHint": True})
     @mcp_boundary
     async def recurring_list(status: str | None = None, limit: int = 50, offset: int = 0):
         factory = get_session_factory()
         async with factory() as session:
             return await recurring_service.list_rules(session, get_principal().user_id, status, limit, offset)
 
-    @mcp.tool(name="recurring_get", annotations={"readOnlyHint": True})
+    @mcp.tool(name="recurring_get", description=TOOL["recurring_get"], annotations={"readOnlyHint": True})
     @mcp_boundary
     async def recurring_get(rule_id: IdInt):
         factory = get_session_factory()
         async with factory() as session:
             return recurring_to_out(await recurring_repo.get_rule(session, get_principal().user_id, rule_id))
 
-    @mcp.tool(name="recurring_update", annotations={"readOnlyHint": False})
+    @mcp.tool(name="recurring_update", description=TOOL["recurring_update"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def recurring_update(
         rule_id: IdInt,
@@ -110,7 +111,7 @@ def register(mcp: FastMCP) -> None:
             await session.commit()
             return recurring_to_out(rule)
 
-    @mcp.tool(name="recurring_pause", annotations={"readOnlyHint": False})
+    @mcp.tool(name="recurring_pause", description=TOOL["recurring_pause"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def recurring_pause(rule_id: IdInt):
         factory = get_session_factory()
@@ -120,7 +121,7 @@ def register(mcp: FastMCP) -> None:
             await session.commit()
             return recurring_to_out(rule)
 
-    @mcp.tool(name="recurring_resume", annotations={"readOnlyHint": False})
+    @mcp.tool(name="recurring_resume", description=TOOL["recurring_resume"], annotations={"readOnlyHint": False})
     @mcp_boundary
     async def recurring_resume(rule_id: IdInt):
         factory = get_session_factory()
@@ -133,7 +134,7 @@ def register(mcp: FastMCP) -> None:
             await session.commit()
             return recurring_to_out(rule)
 
-    @mcp.tool(name="recurring_delete", annotations={"destructiveHint": True})
+    @mcp.tool(name="recurring_delete", description=TOOL["recurring_delete"], annotations={"destructiveHint": True})
     @mcp_boundary
     async def recurring_delete(rule_id: IdInt):
         factory = get_session_factory()
